@@ -13,7 +13,7 @@ Dua berkas, keduanya dari opencv_zoo, keduanya Apache-2.0:
 
 Kenapa diunduh, bukan disimpan di repositori: 39 MB adalah 39 MB, dan ia tidak
 pernah berubah. Pola yang sama dipakai Playwright untuk peramban ujinya dan
-`tools/ambil_font.py` untuk Poppins. `assets/model/` ada di .gitignore.
+`tools/ambil_font.py` untuk fontnya. `assets/model/` ada di .gitignore.
 
 Kenapa dua model ini dan bukan yang lain: keduanya punya API khusus di dalam
 OpenCV, yaitu `cv2.FaceDetectorYN` dan `cv2.FaceRecognizerSF`. Artinya

@@ -10,14 +10,14 @@ versi HTML pindah ke abu abu netral Uber.
 
 Bedanya dengan berkas induk ada dua, dan keduanya memang harus berbeda:
 
-1. `next/font` memuat Poppins sendiri dan mengekspornya sebagai variabel CSS
-   `--font-poppins`, sehingga situs hasil ekspor tidak meminta apa pun ke
-   Google saat dijalankan. Jadi tiap `font-family: "Poppins",` diganti
-   `font-family: var(--font-poppins),`.
+1. `next/font` memuat Plus Jakarta Sans sendiri dan mengekspornya sebagai
+   variabel CSS `--font-jakarta`, sehingga situs hasil ekspor tidak meminta
+   apa pun ke Google saat dijalankan. Jadi tiap
+   `font-family: "Plus Jakarta Sans",` diganti `font-family: var(--font-jakarta),`.
 2. Blok `@font-face` yang ditulis `tools/ambil_font.py` dibuang seluruhnya.
    Berkasnya ada di `/assets/fonts/`, alamat yang tidak eksis di dalam hasil
-   ekspor Next, jadi membawanya ikut berarti delapan permintaan yang pasti
-   dijawab 404 sekaligus dua deklarasi Poppins yang saling bertengkar.
+   ekspor Next, jadi membawanya ikut berarti permintaan yang pasti dijawab
+   404 sekaligus dua deklarasi font yang saling bertengkar.
 
 Tidak ada perbedaan lain, dan `tests/test_gaya.py` yang memastikannya.
 """
@@ -33,8 +33,8 @@ AKAR = pathlib.Path(__file__).resolve().parent.parent
 SUMBER = AKAR / "assets" / "css" / "style.css"
 TUJUAN = AKAR / "next" / "app" / "globals.css"
 
-DARI = 'font-family: "Poppins",'
-JADI = "font-family: var(--font-poppins),"
+DARI = 'font-family: "Plus Jakarta Sans",'
+JADI = "font-family: var(--font-jakarta),"
 
 BLOK_FONT = re.compile(r"\A(?:@font-face \{[^}]*\}\n)+")
 
@@ -77,7 +77,7 @@ def main() -> int:
 
     TUJUAN.write_text(harus, encoding="utf-8")
     print(f"ditulis: {TUJUAN.relative_to(AKAR)}, {len(harus)} bita, "
-          f"{harus.count(JADI)} tempat memakai --font-poppins")
+          f"{harus.count(JADI)} tempat memakai --font-jakarta")
     return 0
 
 

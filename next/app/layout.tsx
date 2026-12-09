@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Poppins } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import { SITE } from "@/content/nav";
 import "./globals.css";
 
@@ -7,11 +7,11 @@ const SKRIP_TEMA =
   'try{var t=localStorage.getItem("hk-tema");' +
   'if(t==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}';
 
-const poppins = Poppins({
-  subsets: ["latin"],
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin", "latin-ext"],
   weight: ["400", "500", "600", "700"],
   display: "swap",
-  variable: "--font-poppins",
+  variable: "--font-jakarta",
 });
 
 export const metadata: Metadata = {
@@ -45,7 +45,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={poppins.variable}>
+    <html lang="en" className={jakarta.variable}>
       <head>
         <script
           dangerouslySetInnerHTML={{

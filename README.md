@@ -7,8 +7,8 @@ step dan tanpa dependensi. Empat menu: Home, About, Project, Blog.
   layanan, dan tab bar di bawah layar pada ponsel.
 - **Warnanya mengikuti aplikasi Uber**: hitam, putih, abu abu, dengan satu
   aksen biru `#276ef1` untuk tautan dan keadaan aktif.
-- **Hurufnya Poppins**, pengganti paling dekat untuk huruf Gojek yang memang
-  tidak dilisensikan untuk umum. Delapan berkas woff2-nya disimpan di
+- **Hurufnya Plus Jakarta Sans** sejak 9 Desember 2026, sebelumnya Poppins.
+  Font variabel rancangan Tokotype, berlisensi OFL. Dua berkas woff2-nya disimpan di
   `assets/fonts`, bukan dipanggil dari Google: tidak ada satu pun permintaan
   ke luar asal situs ini, dan huruf pertama tidak lagi menunggu dua jabat
   tangan TLS ke dua alamat lain. Lihat [docs/ringan.md](docs/ringan.md).
@@ -317,9 +317,9 @@ tools/build_icons.py       pembangkit ikon PNG
 tools/build_feed.py        pembangkit feed.xml, membaca berkas di blog/
 tools/bangun_situs.sh      pembangun dist/, dipakai Cloudflare saat build
 tools/konfigurasi.sh       penulis token dari MAPBOX_TOKEN, dipanggil di atas
-tools/ambil_font.py        pengunduh Poppins, penulis @font-face, --periksa luring
+tools/ambil_font.py        pengunduh Plus Jakarta Sans, penulis @font-face, --periksa luring
 tools/periksa_alur.py      pemeriksa berkas .github/workflows sebelum CI menjalankannya
-assets/fonts/              delapan woff2 Poppins plus OFL.txt dan sumber.json
+assets/fonts/              dua woff2 Plus Jakarta Sans plus OFL.txt dan sumber.json
 assets/js/peta.js          peta karya, 38 lapisan di atas ubin vektor Mapbox
 assets/vendor/maplibre/    MapLibre GL JS, disimpan sendiri, bukan dari CDN
 tests/                     860 uji tanpa peramban, 85 dengan Chromium

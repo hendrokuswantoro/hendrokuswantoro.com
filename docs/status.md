@@ -14,7 +14,7 @@ dan berkas VPS masuk.
 | | Permintaan | Status |
 | --- | --- | --- |
 | 1 | UI/UX seperti Gojek | Sudah |
-| 2 | Font seperti Google | Sudah, Poppins, dan sejak 13 September 2026 disimpan sendiri di `assets/fonts`, bukan dipanggil dari Google |
+| 2 | Font seperti Google | Sudah. Poppins sampai 8 Desember 2026, sejak 9 Desember Plus Jakarta Sans atas permintaan Anda. Disimpan sendiri di `assets/fonts` sejak 13 September 2026, bukan dipanggil dari Google |
 | 3 | Warna Deep Cobalt Blue | Diganti atas permintaan Anda, hijau Gojek lalu hitam putih Uber. Abu abunya kini netral seperti Uber Base, latar `#f6f6f6` |
 | 4 | Menu home, about, project | Sudah, plus Blog atas permintaan Anda |
 | 5 | Copyright | Sudah |

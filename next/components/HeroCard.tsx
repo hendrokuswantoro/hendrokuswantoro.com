@@ -45,10 +45,10 @@ export function HeroCard() {
         </g>
         <g transform="translate(384 40)">
           <rect width="212" height="96" rx="16" fill="#ffffff" />
-          <text x="20" y="34" fontFamily="var(--font-inter), sans-serif" fontSize="13" fontWeight="600" fill="#6b7178">
+          <text x="20" y="34" fontSize="13" fontWeight="600" fill="#6b7178">
             {say(HOME.cardPoints)}
           </text>
-          <text x="20" y="70" fontFamily="var(--font-outfit), sans-serif" fontSize="30" fontWeight="700" fill="#00730d">
+          <text x="20" y="70" fontSize="30" fontWeight="700" fill="#00730d">
             UTM 49S
           </text>
         </g>

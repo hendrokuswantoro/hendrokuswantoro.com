@@ -149,11 +149,10 @@ def dasbor_bertajuk():
     shutil.copy(sumber / "dasbor.css", tmp / "admin" / "dasbor.css")
     for skrip in sumber.glob("dasbor*.js"):
         shutil.copy(skrip, tmp / "admin" / skrip.name)
-    for tebal in ("400", "600", "700"):
-        shutil.copy(
-            AKAR / "assets" / "fonts" / f"poppins-v24-{tebal}-latin.woff2",
-            tmp / "admin" / f"poppins-{tebal}.woff2",
-        )
+    shutil.copy(
+        AKAR / "assets" / "fonts" / "plus-jakarta-sans-v12-latin.woff2",
+        tmp / "admin" / "plus-jakarta-sans.woff2",
+    )
 
     srv = _server(tmp, tajuk_nginx("location ^~ /admin"), 8132)
     threading.Thread(target=srv.serve_forever, daemon=True).start()

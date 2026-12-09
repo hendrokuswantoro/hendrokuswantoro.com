@@ -151,7 +151,6 @@ def test_kunci_penyimpanan_sama_di_kedua_versi():
 
 
 FONT = AKAR / "assets" / "fonts"
-TEBAL_PRELOAD = (400, 600, 700)
 
 
 def _nama_font_di_css() -> list[str]:
@@ -195,15 +194,23 @@ def test_catatan_font_cocok_dengan_berkasnya():
 def test_lisensi_font_ikut_dibawa():
     ofl = (FONT / "OFL.txt").read_text(encoding="utf-8")
     assert "SIL Open Font License" in ofl
-    assert "Poppins" in ofl
+    assert "Plus Jakarta Sans" in ofl
+
+
+def test_font_situs_plus_jakarta_sans_dengan_rentang_tebal():
+    keluarga = set(re.findall(r'font-family: "([^"]+)";', GAYA.split("\n:root {", 1)[0]))
+    assert keluarga == {"Plus Jakarta Sans"}, keluarga
+    assert "Poppins" not in GAYA, "style.css masih menyebut Poppins"
+    tebal = set(re.findall(r"font-weight: ([^;]+);", GAYA.split("\n:root {", 1)[0]))
+    assert tebal == {"400 700"}, f"font variabel harus dideklarasikan sebagai rentang, bukan {tebal}"
 
 
 @pytest.mark.parametrize("berkas", HALAMAN)
 def test_preload_font_menunjuk_alamat_yang_dipakai_css(berkas):
     teks = berkas.read_text(encoding="utf-8")
     dimuat = re.findall(r'<link rel="preload" href="(/assets/fonts/[^"]+)"[^>]*>', teks)
-    assert len(dimuat) == len(TEBAL_PRELOAD), (
-        f"{nama(berkas)} memuat awal {len(dimuat)} font, seharusnya {len(TEBAL_PRELOAD)}"
+    assert len(dimuat) == 1, (
+        f"{nama(berkas)} memuat awal {len(dimuat)} font, seharusnya satu berkas variabel"
     )
 
     di_css = {f"/assets/fonts/{n}" for n in _nama_font_di_css()}
@@ -213,10 +220,9 @@ def test_preload_font_menunjuk_alamat_yang_dipakai_css(berkas):
             "Berkasnya akan diunduh dua kali."
         )
 
-    for tebal in TEBAL_PRELOAD:
-        assert any(f"-{tebal}-latin.woff2" in a for a in dimuat), (
-            f"{nama(berkas)} tidak memuat awal tebal {tebal}"
-        )
+    assert dimuat[0].endswith("-latin.woff2"), (
+        f"{nama(berkas)} memuat awal {dimuat[0]}, bukan subset latin"
+    )
 
 
 @pytest.mark.parametrize("berkas", HALAMAN)

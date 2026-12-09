@@ -28,6 +28,12 @@ Rincian beranda, semuanya dari asal sendiri:
 
 ### 1. Poppins dibawa masuk
 
+Sejak 9 Desember 2026 hurufnya Plus Jakarta Sans, bukan Poppins. Alasan
+membawanya masuk tetap sama. Bedanya, ia font variabel: dua berkas, satu per
+subset, masing masing memuat tebal 400 sampai 700, dan subset latin-nya
+26,7 KB. Tiap halaman hanya memuat awal satu berkas itu. Angka di bawah ini
+diukur dengan Poppins dan dibiarkan sebagai catatan.
+
 Sebelumnya font dipanggil dari `fonts.googleapis.com`. Yang dibayar untuk itu
 ada tiga, dan hanya satu yang berupa bita:
 

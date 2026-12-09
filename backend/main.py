@@ -117,9 +117,7 @@ def buat() -> FastAPI:
             HTML_ADMIN.parent / "dasbor-keamanan.js", "application/javascript; charset=utf-8"
         ),
         "dasbor.js": (HTML_ADMIN.parent / "dasbor.js", "application/javascript; charset=utf-8"),
-        "poppins-400.woff2": (HURUF / "poppins-v24-400-latin.woff2", "font/woff2"),
-        "poppins-600.woff2": (HURUF / "poppins-v24-600-latin.woff2", "font/woff2"),
-        "poppins-700.woff2": (HURUF / "poppins-v24-700-latin.woff2", "font/woff2"),
+        "plus-jakarta-sans.woff2": (HURUF / "plus-jakarta-sans-v12-latin.woff2", "font/woff2"),
     }
 
     @app.get("/admin/{nama}", include_in_schema=False)
