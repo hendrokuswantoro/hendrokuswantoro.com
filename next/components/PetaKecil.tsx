@@ -41,10 +41,10 @@ export function PetaKecil() {
         </g>
         <g transform="translate(28 28)">
           <rect width="148" height="64" rx="12" fill="#ffffff" />
-          <text x="16" y="26" fontFamily="Poppins, sans-serif" fontSize="12" fontWeight="500" fill="#6b6b6b">
+          <text x="16" y="26" fontSize="12" fontWeight="500" fill="#6b6b6b">
             {say(HOME.mapPins)}
           </text>
-          <text x="16" y="50" fontFamily="Poppins, sans-serif" fontSize="20" fontWeight="700" fill="#000000">
+          <text x="16" y="50" fontSize="20" fontWeight="700" fill="#000000">
             {TITIK.length}
           </text>
         </g>

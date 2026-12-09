@@ -52,7 +52,7 @@ assets/js/parkir.js       peta tarif parkir Yogyakarta, memakai gaya peta.js
 assets/js/parkir-data.js  data parkir, DIBANGKITKAN dari content/parkir/
 assets/js/konfigurasi.js  token Mapbox, TIDAK ikut git
 assets/vendor/maplibre/   MapLibre GL JS, disimpan sendiri, bukan CDN
-assets/fonts/             delapan woff2 Poppins, bukan dari Google
+assets/fonts/             dua woff2 Plus Jakarta Sans variabel, bukan dari Google
 content/blog/*.md         sumber tulisan blog
 content/template/         template ber-{{slot}}
 content/parkir/           ruas kawasan, tarif, aset provinsi, batas cakupan
@@ -151,7 +151,7 @@ arahan alat (`noqa`, `type: ignore`, `pragma: no cover`) dibuang sebab tidak ada
 pemeriksa Python yang membacanya; pengecualian ESLint pindah ke aturan per
 berkas di `next/eslint.config.mjs`; blok font di `style.css` dikenali dari
 bentuknya, deretan `@font-face` di awal berkas, bukan dari penanda; lisensi
-Poppins tinggal di `assets/fonts/OFL.txt`; sakelar `admin_boleh` di nginx kini
+fontnya tinggal di `assets/fonts/OFL.txt`; sakelar `admin_boleh` di nginx kini
 peta yang aktif, bukan baris ber-tanda pagar; dan `.env.example` hanya berisi
 nama dan nilai, keterangannya di `docs/lingkungan.md`. Yang tersisa bukan
 komentar: shebang (perintah bagi sistem operasi), docstring modul yang dipakai
@@ -348,6 +348,19 @@ Angkanya dibaca dari `style.css`, bukan diketik ulang, dan `tests/test_gaya.py`
 gagal kalau angka yang tercatat di uji tidak lagi sama dengan yang dihitung. Pasangan
 terendah di palet terang 4,54:1, di palet gelap 5,19:1, ambang AA 4,5:1. Tidak
 ada ruang untuk menggelapkan satu nada pun tanpa memeriksa.
+
+**Hurufnya Plus Jakarta Sans sejak 9 Desember 2026**, pilihan pemilik,
+menggantikan Poppins. Ia font variabel: satu berkas per subset memuat seluruh
+tebal 400 sampai 700, jadi `@font-face` menulis `font-weight: 400 700` dan
+tiap halaman hanya memuat awal SATU berkas, subset latin. Ketiga tempatnya
+diganti bersama: `tools/ambil_font.py` untuk situs, `next/font` di
+`next/app/layout.tsx` (variabel `--font-jakarta`) untuk port Next, dan
+`/admin/plus-jakarta-sans.woff2` di `ASET_ADMIN` untuk dashboard HTML. Jarak
+antarkatanya lebih rapat dari Poppins, jadi `h1` dan `h2` dilonggarkan
+(`letter-spacing` -.02em dan -.015em, `word-spacing` .06em); dengan angka lama
+judul besar terbaca menempel. Gambar
+`og-cover.png` belum ikut; `tools/build_og.py` masih memakai Segoe UI dari
+Windows.
 
 **Satu skala huruf untuk situs dan dashboard**, `--fs-xs` sampai `--fs-xl` di
 `:root`. Ukuran huruf tidak boleh diketik langsung di

@@ -1,4 +1,4 @@
-"""Menyimpan Poppins di repositori ini, dan menjaga salinannya tetap jujur.
+"""Menyimpan Plus Jakarta Sans di repositori ini, dan menjaga salinannya tetap jujur.
 
     python tools/ambil_font.py            # unduh dari Google, tulis ulang
     python tools/ambil_font.py --periksa   # hanya periksa, luring, untuk CI
@@ -20,10 +20,12 @@ Kenapa fontnya dibawa masuk, bukan dipanggil dari fonts.googleapis.com:
 3. Setiap kunjungan memberi tahu pihak ketiga alamat IP dan halaman yang
    sedang dibaca. Itu tidak dibutuhkan untuk menggambar huruf.
 
-Yang diunduh hanya subset `latin` dan `latin-ext`. Poppins juga membawa
-devanagari, sekitar 17 KB per tebal, dan situs ini tidak memuat satu pun
-aksara itu. Nama berkasnya memuat nomor versi font dari Google, misalnya
-`poppins-v24-400-latin.woff2`, sebab `/assets/*` disajikan dengan
+Plus Jakarta Sans adalah font variabel: satu berkas memuat seluruh tebal
+dari 400 sampai 700, jadi yang diunduh satu berkas per subset, bukan satu per
+tebal. Subsetnya hanya `latin` dan `latin-ext`. Google juga menyajikan
+cyrillic-ext dan vietnamese, dan situs ini tidak memuat satu pun aksara itu.
+Nama berkasnya memuat nomor versi font dari Google, misalnya
+`plus-jakarta-sans-v12-latin.woff2`, sebab `/assets/*` disajikan dengan
 `immutable` selama setahun: berkas yang isinya berubah wajib berganti nama,
 atau pembaca lama akan memegang versi basi sampai setahun ke depan.
 
@@ -31,10 +33,10 @@ atau pembaca lama akan memegang versi basi sampai setahun ke depan.
 berkas. `--periksa` membandingkan berkas yang ada dengan catatan itu tanpa
 menyentuh jaringan, jadi CI tidak ikut bergantung pada Google. `--daring`
 menambahkan perbandingan dengan apa yang Google sajikan hari ini, yang
-gunanya satu: tahu kalau Poppins naik versi.
+gunanya satu: tahu kalau Plus Jakarta Sans naik versi.
 
-Blok `@font-face` di `assets/css/style.css` juga ditulis oleh berkas ini, di
-antara dua penanda. Dua daftar font yang harus dijaga seirama dengan tangan
+Blok `@font-face` di `assets/css/style.css` juga ditulis oleh berkas ini, sebagai
+deretan `@font-face` di awal berkas. Dua daftar font yang harus dijaga seirama dengan tangan
 adalah dua daftar yang akan berbeda.
 """
 
@@ -52,13 +54,14 @@ FONT = AKAR / "assets" / "fonts"
 CATATAN = FONT / "sumber.json"
 GAYA = AKAR / "assets" / "css" / "style.css"
 
-KELUARGA = "Poppins"
-TEBAL = (400, 500, 600, 700)
+KELUARGA = "Plus Jakarta Sans"
+AWALAN = "plus-jakarta-sans"
+TEBAL = "400 700"
 SUBSET = ("latin", "latin-ext")
 
 ALAMAT = (
     "https://fonts.googleapis.com/css2"
-    "?family=Poppins:wght@400;500;600;700&display=swap"
+    "?family=Plus+Jakarta+Sans:wght@400..700&display=swap"
 )
 
 PERAMBAN = (
@@ -87,14 +90,14 @@ def dari_google() -> list[dict]:
     for subset, isi in blok:
         if subset not in SUBSET:
             continue
-        tebal = int(re.search(r"font-weight:\s*(\d+)", isi).group(1))
-        if tebal not in TEBAL:
-            continue
+        tebal = re.search(r"font-weight:\s*([\d ]+);", isi).group(1).strip()
+        if tebal != TEBAL:
+            raise Gagal(f"Google menyajikan tebal {tebal!r}, bukan rentang {TEBAL!r}")
         url = re.search(r"url\((https://[^)]+)\)", isi).group(1)
         rentang = re.search(r"unicode-range:\s*([^;]+);", isi).group(1).strip()
         versi = re.search(r"/(v\d+)/", url).group(1)
         hasil.append({
-            "nama": f"poppins-{versi}-{tebal}-{subset}.woff2",
+            "nama": f"{AWALAN}-{versi}-{subset}.woff2",
             "tebal": tebal,
             "subset": subset,
             "versi": versi,
@@ -102,13 +105,11 @@ def dari_google() -> list[dict]:
             "asal": url,
         })
 
-    kurang = {(t, s) for t in TEBAL for s in SUBSET} - {
-        (e["tebal"], e["subset"]) for e in hasil
-    }
+    kurang = set(SUBSET) - {e["subset"] for e in hasil}
     if kurang:
         raise Gagal(f"Google tidak menyajikan sebagian subset: {sorted(kurang)}")
 
-    hasil.sort(key=lambda e: (e["tebal"], e["subset"]))
+    hasil.sort(key=lambda e: SUBSET.index(e["subset"]))
     return hasil
 
 
@@ -251,7 +252,7 @@ def main() -> int:
     GAYA.write_text(gaya_dengan(blok_css(entri)), encoding="utf-8", newline="\n")
     latin = sum(e["bita"] for e in entri if e["subset"] == "latin")
     print(f"ditulis: {len(entri)} berkas, catatan, dan blok @font-face di style.css")
-    print(f"         subset latin berjumlah {latin / 1024:.1f} KB untuk {len(TEBAL)} tebal")
+    print(f"         subset latin berjumlah {latin / 1024:.1f} KB untuk tebal {TEBAL}")
     return 0
 
 
