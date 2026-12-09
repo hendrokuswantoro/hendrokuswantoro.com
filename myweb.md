@@ -861,6 +861,12 @@ yang tidak dipakai, dan sesudah dibersihkan tinggal 17,9 GB. Cadangan harian
 yang gagal tanggal 7 dan 9 Desember sebabnya Docker Desktop tidak menyala
 pukul 21.00, bukan cadangannya.
 
+Runner `ubuntu-latest` sudah Ubuntu 26.04, dan klien PostgreSQL-nya lebih baru
+dari PostGIS 16 di CI. `cadangan.py` kini menolak memakai `pg_dump` yang versi
+mayornya berbeda dari server dan pindah ke kontainernya (`CADANGAN_WADAH`);
+CI mengisinya dengan `job.services.db.id`. Tanpa itu dump-nya memuat
+`SET transaction_timeout` dan pemulihan ke PostgreSQL 16 gagal.
+
 Nilai lingkungan yang diawali `/` akan diubah MSYS menjadi jalur Windows saat
 lewat Git Bash. Ini sudah pernah merusak satu kunci enkripsi secara diam diam.
 

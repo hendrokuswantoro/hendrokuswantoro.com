@@ -293,11 +293,15 @@ jobs:
         run: python -m pytest tests/test_passkey.py -q
 
       - name: Backup and restore, without encryption
+        env:
+          CADANGAN_WADAH: ${{ job.services.db.id }}
         run: |
           python backend/db/cadangan.py buat
           python backend/db/cadangan.py uji-pulih
 
       - name: Backup, encrypted, and restored again
+        env:
+          CADANGAN_WADAH: ${{ job.services.db.id }}
         run: |
           eval "$(python backend/db/enkripsi.py kunci | head -1 | sed 's/^/export /')"
           python backend/db/cadangan.py buat | tee dibuat.txt

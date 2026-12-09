@@ -130,6 +130,12 @@ relatif dihitung dari akar repositori. Di VPS `pasang.sh` mengisinya dengan
 cadangan. Di dalam `app/` folder itu ditolak `ProtectSystem=strict`, dan
 cadangan malam gagal.
 
+`CADANGAN_WADAH` adalah nama kontainer basis data tempat `pg_dump` dan `psql`
+dijalankan kalau mesin ini tidak punya klien PostgreSQL, atau punya tetapi
+versi mayornya berbeda dari server. Bawaannya `hk_db`. CI mengisinya dengan
+`job.services.db.id`, sebab runner `ubuntu-latest` sejak Ubuntu 26.04 membawa
+klien yang lebih baru dari PostGIS 16.
+
 `CADANGAN_TUJUAN` adalah tujuan rclone untuk salinan di luar mesin, misalnya
 `r2:hk-cadangan/harian`. Kosong berarti cadangan hanya disimpan di mesin ini;
 lihat `docs/cadangan.md`. `CADANGAN_SIMPAN_HARI` adalah berapa hari cadangan

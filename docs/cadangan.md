@@ -28,6 +28,19 @@ Itu sebabnya cadangannya kecil. Sebagian besar situs ini memang sudah hidup
 di git, dan menyalinnya lagi ke tempat lain hanya menambah barang yang bisa
 kedaluwarsa.
 
+## Versi pg_dump
+
+`pg_dump` yang lebih baru dari servernya menulis perintah yang tidak dikenal
+server itu. pg_dump 18 menulis `SET transaction_timeout = 0;`, dan PostgreSQL
+16 menolaknya saat dipulihkan. Karena itu `cadangan.py` hanya memakai klien
+di mesin ini kalau versi mayornya sama dengan server. Kalau berbeda, ia
+mengatakannya, lalu memakai `pg_dump` di dalam kontainer basis datanya
+(`CADANGAN_WADAH`, bawaannya `hk_db`).
+
+Sampai 9 Desember 2026 pemeriksaan itu tidak ada. CI merah sejak runner
+`ubuntu-latest` pindah ke Ubuntu 26.04, dan langkah uji pulihnya gagal di
+setiap push.
+
 ## Unggahan
 
 Sejak 29 September 2026 `buat` juga mencadangkan folder unggahan
