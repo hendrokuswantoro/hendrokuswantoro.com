@@ -62,6 +62,8 @@ def test_tiruan_produksi_tidak_membaca_env_asli():
     assert "../..:/srv/hendrokuswantoro/app:ro" in tumpukan
     alat = (AKAR / "tools" / "uji_keamanan.sh").read_text(encoding="utf-8")
     assert "down -v" in alat and "trap bersihkan EXIT" in alat
+    assert "--rmi local" in alat, "image api tiruan tertinggal tiap putaran dan disk Docker membengkak"
+    assert "--rmi all" not in alat, "--rmi all ikut membuang image postgis yang dipakai hk_db"
     assert "zap-api-scan.py" in alat and "Bearer" in alat, "pemindaian API tidak masuk sebagai admin"
 
 
