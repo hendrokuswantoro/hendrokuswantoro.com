@@ -340,7 +340,8 @@ alat uji melonggarkan batas laju hanya di tiruannya supaya hasilnya jujur.
   `infrastructure/uji-keamanan/`: nginx dengan konfigurasi produksi, API di
   soket Unix, basis data dan cache baru, rahasia acak tiap kali, dan `.env`
   asli ditutup berkas kosong supaya tidak ada surat sungguhan yang terkirim.
-  Tiruannya dibuang beserta datanya di akhir. `UJI_MODE=cepat` melewati
+  Tiruannya dibuang beserta datanya dan image api yang dibangunnya
+  (`--rmi local`) di akhir. `UJI_MODE=cepat` melewati
   pemindaian aktif seluruh situs.
 - **Action GitHub dikunci ke hash commit.** Tag seperti `@v7` bisa dipindah
   pemiliknya, atau pembobol akunnya, ke kode lain yang lalu berjalan di CI

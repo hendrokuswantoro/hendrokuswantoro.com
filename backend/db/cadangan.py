@@ -18,10 +18,12 @@ terbukti apa apa, dan pemulihan pertama tidak boleh dicoba pada hari datanya
 benar benar hilang. Perintah itu memulihkan cadangan ke basis data sementara,
 menghitung isinya, lalu membuang basis data sementara itu.
 
-pg_dump dan psql dipakai langsung kalau kliennya ada di mesin ini, misalnya
-di runner CI. Kalau tidak ada, keduanya dijalankan di dalam kontainer basis
-datanya sendiri, sehingga mesin pengembangan tidak perlu memasang klien
-PostgreSQL sama sekali dan versi klien dijamin sama dengan servernya.
+pg_dump dan psql dipakai langsung kalau kliennya ada di mesin ini dan versi
+mayornya sama dengan server. Kalau tidak ada, atau versinya berbeda, keduanya
+dijalankan di dalam kontainer basis datanya sendiri (CADANGAN_WADAH, bawaannya
+hk_db), sehingga mesin pengembangan tidak perlu memasang klien PostgreSQL sama
+sekali dan versi klien dijamin sama dengan servernya. pg_dump yang lebih baru
+menulis perintah yang tidak dikenal server lama, dan pemulihannya gagal.
 
 **Enkripsi.** Kalau CADANGAN_KUNCI ada di environment, cadangannya dikunci
 dengan AES-256-GCM dan namanya berakhiran `.enc`; lihat `enkripsi.py`. Kalau
@@ -43,8 +45,10 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import functools
 import gzip
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -73,7 +77,7 @@ def _folder(nama_env: str, bawaan: str) -> pathlib.Path:
 CADANGAN = _folder("CADANGAN_FOLDER", "cadangan")
 UNGGAHAN = _folder("UNGGAHAN_DIR", "unggahan")
 CADANGAN_UNGGAHAN = CADANGAN / "unggahan"
-WADAH = "hk_db"
+WADAH = os.environ.get("CADANGAN_WADAH") or "hk_db"
 
 SIMPAN_TERAKHIR = 14
 
@@ -89,8 +93,40 @@ def bagian_dsn() -> dict[str, str]:
     }
 
 
+def _jalankan(penuh: list[str], masukan: bytes | None = None) -> bytes:
+    hasil = subprocess.run(penuh, input=masukan, capture_output=True)
+    if hasil.returncode != 0:
+        pesan = hasil.stderr.decode("utf-8", "replace").strip()
+        sys.exit(f"gagal: {' '.join(penuh[:2])}\n{pesan[:800]}")
+    return hasil.stdout
+
+
+def versi_mayor(teks: str) -> int | None:
+    cocok = re.search(r"\d+", teks)
+    return int(cocok.group()) if cocok else None
+
+
+def _versi_server() -> int | None:
+    bagian_dsn()
+    nomor = _jalankan(["psql", "-X", "-t", "-A", "-c", "SHOW server_version_num", os.environ["DSN"]])
+    angka = versi_mayor(nomor.decode("utf-8", "replace"))
+    return angka // 10000 if angka else None
+
+
+@functools.lru_cache(maxsize=1)
 def punya_klien() -> bool:
-    return shutil.which("pg_dump") is not None and shutil.which("psql") is not None
+    if shutil.which("pg_dump") is None or shutil.which("psql") is None:
+        return False
+    klien = versi_mayor(_jalankan(["pg_dump", "--version"]).decode("utf-8", "replace"))
+    server = _versi_server()
+    if klien == server:
+        return True
+    print(
+        f"pg_dump {klien} tidak sama dengan server PostgreSQL {server}, "
+        f"jadi dipakai pg_dump di dalam wadah {WADAH}",
+        file=sys.stderr,
+    )
+    return False
 
 
 def _basis_sasaran(perintah: list[str]) -> str:
@@ -120,11 +156,7 @@ def di_wadah(perintah: list[str], masukan: bytes | None = None) -> bytes:
     else:
         penuh = ["docker", "exec", "-i", WADAH, *perintah]
 
-    hasil = subprocess.run(penuh, input=masukan, capture_output=True)
-    if hasil.returncode != 0:
-        pesan = hasil.stderr.decode("utf-8", "replace").strip()
-        sys.exit(f"gagal: {' '.join(penuh[:2])}\n{pesan[:800]}")
-    return hasil.stdout
+    return _jalankan(penuh, masukan)
 
 
 def buat() -> pathlib.Path:

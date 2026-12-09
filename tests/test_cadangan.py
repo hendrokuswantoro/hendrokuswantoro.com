@@ -134,3 +134,55 @@ def test_kunci_tidak_pernah_ada_di_dalam_kode():
         if bersih.startswith("#") or "NAMA_ENV" in bersih:
             continue
         assert "CADANGAN_KUNCI=" not in bersih, baris
+
+
+@pytest.fixture
+def cadangan(monkeypatch):
+    from backend.db import cadangan as modul
+
+    monkeypatch.setenv("DSN", "postgresql://hendro:uji@127.0.0.1:5432/hendrokuswantoro")
+    modul.punya_klien.cache_clear()
+    yield modul
+    modul.punya_klien.cache_clear()
+
+
+@pytest.mark.parametrize(("teks", "mayor"), [
+    ("pg_dump (PostgreSQL) 18.7", 18),
+    ("pg_dump (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)", 16),
+    ("160015", 160015),
+    ("", None),
+])
+def test_versi_mayor_dibaca_dari_angka_pertama(cadangan, teks, mayor):
+    assert cadangan.versi_mayor(teks) == mayor
+
+
+def _klien_palsu(cadangan, monkeypatch, versi_klien: str, nomor_server: str):
+    monkeypatch.setattr(cadangan.shutil, "which", lambda nama: f"/usr/bin/{nama}")
+    jawaban = {"pg_dump": versi_klien.encode(), "psql": nomor_server.encode()}
+    monkeypatch.setattr(cadangan, "_jalankan", lambda penuh, masukan=None: jawaban[penuh[0]])
+
+
+def test_klien_yang_lebih_baru_dari_server_tidak_dipakai(cadangan, monkeypatch, capsys):
+    _klien_palsu(cadangan, monkeypatch, "pg_dump (PostgreSQL) 18.7", "160015\n")
+    assert cadangan.punya_klien() is False
+    assert "pg_dump 18 tidak sama dengan server PostgreSQL 16" in capsys.readouterr().err
+
+
+def test_klien_yang_sama_versinya_dipakai_langsung(cadangan, monkeypatch):
+    _klien_palsu(cadangan, monkeypatch, "pg_dump (PostgreSQL) 16.15", "160015\n")
+    assert cadangan.punya_klien() is True
+
+
+def test_tanpa_klien_dipakai_wadah(cadangan, monkeypatch):
+    monkeypatch.setattr(cadangan.shutil, "which", lambda nama: None)
+    assert cadangan.punya_klien() is False
+
+
+def test_ci_memulihkan_dengan_pg_dump_milik_wadah_layanan():
+    ci = (AKAR / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    for langkah in ("Backup and restore, without encryption", "Backup, encrypted, and restored again"):
+        bagian = ci[ci.index(f"- name: {langkah}"):]
+        bagian = bagian[:bagian.index("run:")]
+        assert "CADANGAN_WADAH: ${{ job.services.db.id }}" in bagian, (
+            f"{langkah}: pg_dump runner yang lebih baru menulis transaction_timeout dan PostgreSQL 16 menolaknya"
+        )

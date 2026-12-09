@@ -695,6 +695,9 @@ tanpa itu `content/unggahan/` ikut diabaikan dan fotonya tidak pernah sampai.
   menyerangnya dengan OWASP ZAP, termasuk seluruh API dengan token admin.
   Batas laju nginx sengaja dilonggarkan HANYA di tiruan itu; tanpa itu ZAP
   melaporkan SQL injection palsu dari jawaban 429.
+  Di akhir, `down -v --rmi local` membuang tiruannya beserta image api
+  yang dibangunnya; `--rmi all` dilarang sebab ikut menyasar image postgis
+  milik `hk_db`.
 - ESLint port Next berjalan dengan `--max-warnings 0`, dan knip menolak berkas,
   export, dan dependensi yang tidak terpakai. Salinan MapLibre di
   `next/public/assets/vendor/` dikecualikan dari keduanya: itu kode pihak
@@ -848,6 +851,21 @@ menjawab `npipe:////./pipe/dockerDesktopLinuxEngine` tidak ada, sehingga
 basis datanya tidak bisa dinyalakan tanpa orang membuka jendelanya. Uji yang
 memerlukan basis data akan dilewati, dan `tests/test_api.py` justru **galat**
 alih alih dilewati dengan rapi.
+
+Disk Docker Desktop di laptop ini dipindah ke `D:\docker\DockerDesktopWSL`
+pada 9 Desember 2026, sesudah C: tinggal 19,8 GB. Berkas `docker_data.vhdx`
+hanya bisa membesar: membuang image tidak mengembalikan ruangnya ke Windows,
+yang mengembalikannya `compact vdisk` lewat `diskpart` sesudah Docker dan WSL
+dimatikan. Hari itu isinya 55,2 GB, 42 GB di antaranya cache build dan image
+yang tidak dipakai, dan sesudah dibersihkan tinggal 17,9 GB. Cadangan harian
+yang gagal tanggal 7 dan 9 Desember sebabnya Docker Desktop tidak menyala
+pukul 21.00, bukan cadangannya.
+
+Runner `ubuntu-latest` sudah Ubuntu 26.04, dan klien PostgreSQL-nya lebih baru
+dari PostGIS 16 di CI. `cadangan.py` kini menolak memakai `pg_dump` yang versi
+mayornya berbeda dari server dan pindah ke kontainernya (`CADANGAN_WADAH`);
+CI mengisinya dengan `job.services.db.id`. Tanpa itu dump-nya memuat
+`SET transaction_timeout` dan pemulihan ke PostgreSQL 16 gagal.
 
 Nilai lingkungan yang diawali `/` akan diubah MSYS menjadi jalur Windows saat
 lewat Git Bash. Ini sudah pernah merusak satu kunci enkripsi secara diam diam.

@@ -62,6 +62,8 @@ def test_tiruan_produksi_tidak_membaca_env_asli():
     assert "../..:/srv/hendrokuswantoro/app:ro" in tumpukan
     alat = (AKAR / "tools" / "uji_keamanan.sh").read_text(encoding="utf-8")
     assert "down -v" in alat and "trap bersihkan EXIT" in alat
+    assert "--rmi local" in alat, "image api tiruan tertinggal tiap putaran dan disk Docker membengkak"
+    assert "--rmi all" not in alat, "--rmi all ikut membuang image postgis yang dipakai hk_db"
     assert "zap-api-scan.py" in alat and "Bearer" in alat, "pemindaian API tidak masuk sebagai admin"
 
 
@@ -288,3 +290,13 @@ def test_tiruan_produksi_bisa_menyala_tanpa_env():
     )
     assert 'if [ "$ENV_SEMENTARA" = "1" ] && [ ! -s .env ]; then rm -f .env; fi' in skrip
     assert skrip.index("trap bersihkan") < skrip.index(": > .env")
+
+
+def test_audit_python_memakai_versi_python_aplikasinya():
+    keamanan = CI[CI.index("name: Security Scan"):CI.index("  basisdata:")]
+    audit = keamanan.index("pip-audit -r backend/requirements.txt")
+    sebelum = keamanan[:audit]
+    assert "actions/setup-python@" in sebelum and "python-version: '3.12'" in sebelum, (
+        "tanpa setup-python, pip-audit memakai Python bawaan runner dan gagal memasang wheel yang tidak ada"
+    )
+    assert "python:3.12-slim" in (AKAR / "infrastructure" / "uji-keamanan" / "Dockerfile").read_text(encoding="utf-8")
