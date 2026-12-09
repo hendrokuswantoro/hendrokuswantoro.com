@@ -45,7 +45,7 @@ export default async function PostPage({ params }: { params: Promise<Params> }) 
     datePublished: post.date,
     author: { "@type": "Person", name: SITE.name, url: SITE.url },
     mainEntityOfPage: `${SITE.url}/blog/${post.slug}/`,
-    image: `${SITE.url}/assets/img/og-cover.png`,
+    image: `${SITE.url}/assets/img/og-cover.png?v=9d765120bd`,
   };
 
   return (

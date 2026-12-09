@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
@@ -9,17 +10,23 @@ WHITE = (255, 255, 255)
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "img" / "og-cover.png"
+OUT_NEXT = ROOT / "next" / "public" / "assets" / "img" / "og-cover.png"
 
-FONT_DIR = Path("C:/Windows/Fonts")
-BOLD = FONT_DIR / "segoeuib.ttf"
-REGULAR = FONT_DIR / "segoeui.ttf"
+FONT_DIR = ROOT / "assets" / "fonts"
+BOLD = 700
+REGULAR = 400
 
 
-def load(path, size):
-    try:
-        return ImageFont.truetype(str(path), size)
-    except OSError:
-        return ImageFont.load_default(size)
+def font_latin():
+    catatan = json.loads((FONT_DIR / "sumber.json").read_text(encoding="utf-8"))
+    nama = next(e["nama"] for e in catatan["berkas"] if e["subset"] == "latin")
+    return FONT_DIR / nama
+
+
+def load(tebal, size):
+    font = ImageFont.truetype(str(font_latin()), size)
+    font.set_variation_by_axes([tebal])
+    return font
 
 
 def main():
@@ -52,9 +59,10 @@ def main():
     draw.text((80, 420), "Maps, map apps, and satellite data.",
               font=load(REGULAR, 30), fill=(255, 255, 255, 225))
 
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    img.save(OUT, "PNG", optimize=True)
-    print("wrote", OUT, img.size)
+    for tujuan in (OUT, OUT_NEXT):
+        tujuan.parent.mkdir(parents=True, exist_ok=True)
+        img.save(tujuan, "PNG", optimize=True)
+        print("wrote", tujuan, img.size)
 
 
 if __name__ == "__main__":

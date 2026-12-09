@@ -137,6 +137,42 @@ def test_gambar_karya_di_tulisan_ikut_bernomor():
     assert f'src="/assets/img/work/fish.webp?v={sidik}"' in keluar, keluar
 
 
+def test_gambar_pratinjau_tautan_bernomor_sidik_isinya():
+    import hashlib
+
+    sampul = AKAR / "assets" / "img" / "og-cover.png"
+    sidik = hashlib.sha256(sampul.read_bytes()).hexdigest()[:10]
+    penyebut = [
+        *HALAMAN,
+        AKAR / "content" / "template" / "blog.html",
+        AKAR / "content" / "template" / "tulisan.html",
+        AKAR / "next" / "app" / "layout.tsx",
+        AKAR / "next" / "app" / "(situs)" / "blog" / "[slug]" / "page.tsx",
+    ]
+    salah = []
+    for berkas in penyebut:
+        for tertulis in re.findall(r"/assets/img/og-cover\.png(?:\?v=([0-9a-z]+))?", berkas.read_text(encoding="utf-8")):
+            if tertulis != sidik:
+                salah.append(f"{nama(berkas)}: v={tertulis or 'kosong'}, sidiknya {sidik}")
+    assert not salah, (
+        "og-cover.png disajikan immutable setahun. Alamat yang tidak berganti "
+        "membuat pembaca dan aplikasi chat memegang gambar lama. "
+        "Jalankan: python tools/versi_aset.py\n  " + "\n  ".join(salah)
+    )
+
+
+def test_gambar_pratinjau_tautan_kembar_di_kedua_port():
+    sumber = (AKAR / "assets" / "img" / "og-cover.png").read_bytes()
+    salinan = (AKAR / "next" / "public" / "assets" / "img" / "og-cover.png").read_bytes()
+    assert sumber == salinan, "Jalankan: python tools/build_og.py, ia menulis kedua salinannya"
+
+
+def test_gambar_pratinjau_tautan_memakai_huruf_situs():
+    teks = (AKAR / "tools" / "build_og.py").read_text(encoding="utf-8")
+    assert "Windows/Fonts" not in teks, "build_og.py tidak boleh bergantung pada font Windows"
+    assert '"sumber.json"' in teks, "build_og.py wajib membaca font dari assets/fonts"
+
+
 def test_pustaka_peta_dipanggil_dari_folder_berversi():
     app = (AKAR / "assets" / "js" / "app.js").read_text(encoding="utf-8")
     versi_pustaka = (AKAR / "assets" / "vendor" / "maplibre" / "VERSI").read_text(
