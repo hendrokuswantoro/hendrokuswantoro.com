@@ -49,6 +49,10 @@ Yang dinomori:
   digambar di pojoknya. Tanpa nomor, pembaca lama tetap melihat gambar lama
   selama setahun. Yang dinomori setiap sebutannya: `src`, `srcset`, dan isian
   `image` di port Next.
+- gambar pratinjau tautan, `assets/img/og-cover.png`, lewat `?v=` yang sama
+  di `og:image`, `twitter:image`, dan metadata port Next. Gambar itu dibangkitkan
+  ulang oleh `tools/build_og.py`, misalnya saat hurufnya diganti ke Plus
+  Jakarta Sans pada 9 Desember 2026.
 
 Yang **tidak** dinomori: `assets/js/konfigurasi.js`. Isinya ditulis saat
 membangun dari variabel lingkungan, jadi sidiknya baru diketahui sesudah
@@ -83,6 +87,9 @@ POLA_VENDOR = re.compile(r"/assets/vendor/maplibre/(?:[0-9][0-9a-zA-Z.\-]*/)?(ma
 KARYA = AKAR / "assets" / "img" / "work"
 POLA_KARYA = re.compile(r"/assets/img/work/([a-z0-9\-]+\.webp)(?:\?v=[0-9a-z]+)?")
 
+SAMPUL = AKAR / "assets" / "img" / "og-cover.png"
+POLA_SAMPUL = re.compile(r"/assets/img/og-cover\.png(?:\?v=[0-9a-z]+)?")
+
 NEXT = AKAR / "next"
 FOLDER_NEXT = ("app", "components", "content", "lib")
 
@@ -98,7 +105,10 @@ def berkas_next() -> list[pathlib.Path]:
     hasil = []
     for folder in FOLDER_NEXT:
         for p in (NEXT / folder).rglob("*"):
-            if p.suffix in {".ts", ".tsx"} and POLA_KARYA.search(p.read_text(encoding="utf-8")):
+            if p.suffix not in {".ts", ".tsx"}:
+                continue
+            teks = p.read_text(encoding="utf-8")
+            if POLA_KARYA.search(teks) or POLA_SAMPUL.search(teks):
                 hasil.append(p)
     return sorted(hasil)
 
@@ -120,6 +130,11 @@ def cap_karya(teks: str) -> str:
         return f"/assets/img/work/{nama}?v={tercatat[nama]}"
 
     return POLA_KARYA.sub(satu, teks)
+
+
+def cap_gambar(teks: str) -> str:
+    sampul = f"/assets/img/og-cover.png?v={sidik(SAMPUL)}"
+    return POLA_SAMPUL.sub(lambda _: sampul, cap_karya(teks))
 
 
 def versi_vendor() -> str:
@@ -164,10 +179,10 @@ def rencana() -> dict[str, str]:
         for aset, pola in BERSIDIK.items():
             if aset in nomor:
                 teks, _ = _ganti(teks, pola, nomor[aset])
-        hasil[p.relative_to(AKAR).as_posix()] = cap_karya(teks)
+        hasil[p.relative_to(AKAR).as_posix()] = cap_gambar(teks)
 
     for p in berkas_next():
-        hasil[p.relative_to(AKAR).as_posix()] = cap_karya(p.read_text(encoding="utf-8"))
+        hasil[p.relative_to(AKAR).as_posix()] = cap_gambar(p.read_text(encoding="utf-8"))
 
     return hasil
 
@@ -219,6 +234,7 @@ def main() -> int:
         print(f"  {aset:28} v={sidik(AKAR / aset)}")
     print(f"  pustaka peta                 folder {versi_vendor()}")
     print(f"  gambar karya                 {len(list(KARYA.glob('*.webp')))} berkas, masing masing sidiknya sendiri")
+    print(f"  assets/img/og-cover.png      v={sidik(SAMPUL)}")
     return 0
 
 

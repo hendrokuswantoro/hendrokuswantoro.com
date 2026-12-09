@@ -84,7 +84,7 @@ dipakai CI, jadi menyunting hasilnya akan ketahuan, tetapi baru di CI.
 | `feed.xml`, baris blog di `sitemap.xml` | `tools/build_feed.py` |
 | `next/app/globals.css` | `tools/gaya_next.py` |
 | nomor `?v=` di seluruh HTML, `app.js`, dan gambar karya di port Next | `tools/versi_aset.py` |
-| `assets/img/og-cover.png`, ikon | `tools/build_og.py`, `tools/build_icons.py` |
+| `assets/img/og-cover.png` beserta salinannya di `next/public/assets/img/`, ikon | `tools/build_og.py`, `tools/build_icons.py` |
 | `assets/img/work/*.webp`, salinannya di `next/public/assets/img/work/` | `tools/build_work_images.py` |
 | `@font-face` di `style.css` | `tools/ambil_font.py` |
 | `assets/js/parkir-data.js`, `next/content/parkir-data.json` | `tools/bangun_parkir.py` |
@@ -358,9 +358,15 @@ diganti bersama: `tools/ambil_font.py` untuk situs, `next/font` di
 `/admin/plus-jakarta-sans.woff2` di `ASET_ADMIN` untuk dashboard HTML. Jarak
 antarkatanya lebih rapat dari Poppins, jadi `h1` dan `h2` dilonggarkan
 (`letter-spacing` -.02em dan -.015em, `word-spacing` .06em); dengan angka lama
-judul besar terbaca menempel. Gambar
-`og-cover.png` belum ikut; `tools/build_og.py` masih memakai Segoe UI dari
-Windows.
+judul besar terbaca menempel. Gambar pratinjau tautan, `og-cover.png`, ikut
+memakainya: `tools/build_og.py` membaca woff2 subset latin lewat `sumber.json`
+dan mengatur tebalnya lewat sumbu variabel, jadi tidak lagi bergantung pada
+Segoe UI di Windows. Ia menulis dua salinan, di `assets/img/` dan
+`next/public/assets/img/`, dan `versi_aset.py` memberi `og:image` nomor `?v=`
+dari isinya, sebab `/assets/img/*` disajikan `immutable`. Aplikasi chat
+menyimpan pratinjau tautan di sisinya sendiri; alamat baru membuat tautan yang
+baru dibagikan mengambil gambar baru, tetapi yang sudah pernah dibagikan bisa
+tetap memakai gambar lama.
 
 **Satu skala huruf untuk situs dan dashboard**, `--fs-xs` sampai `--fs-xl` di
 `:root`. Ukuran huruf tidak boleh diketik langsung di

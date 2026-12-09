@@ -32,9 +32,9 @@ export const metadata: Metadata = {
     siteName: SITE.name,
     locale: "en_US",
     alternateLocale: "id_ID",
-    images: ["/assets/img/og-cover.png"],
+    images: ["/assets/img/og-cover.png?v=9d765120bd"],
   },
-  twitter: { card: "summary_large_image", images: ["/assets/img/og-cover.png"] },
+  twitter: { card: "summary_large_image", images: ["/assets/img/og-cover.png?v=9d765120bd"] },
 };
 
 export const viewport: Viewport = {
