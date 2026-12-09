@@ -93,6 +93,30 @@ Pernah terjadi karena tiga sebab berbeda, berurutan:
 
 Sekarang polanya coba lalu ulangi, tidak pernah menunggu satu penanda.
 
+## Health check menjawab 403 di tiap halaman, 9 Desember 2026
+
+**Gejalanya.** Langkah Live site di `kesehatan.yml` gagal tiap malam. Kesepuluh
+jalur, dari `/` sampai `/feed.xml`, dijawab 403. Di peramban situsnya terbuka
+biasa, dan Workers Builds hijau.
+
+**Sebabnya.** Bot Fight Mode di dasbor Cloudflare. Security, Analytics, Events
+mencatat tiap permintaan dari runner GitHub (ASN 8075 Microsoft) dengan
+Service "Bot fight mode" dan Action "Managed Challenge". Halaman tantangan itu
+dijawab 403, dan `curl` tidak bisa menyelesaikannya.
+
+**Kenapa tidak diberi pengecualian.** Di paket Free, Bot Fight Mode tidak
+berjalan di Ruleset Engine. Skip, Allow, dan Page Rules tidak menyentuhnya.
+IP Access rule untuk AS8075 akan meloloskan seluruh Azure, termasuk bot yang
+menyewa server di sana.
+
+**Yang dikerjakan.** Bot Fight Mode dimatikan di Security, Settings. Health
+check yang dijalankan ulang sesudahnya hijau, dan isu `kesehatan` tertutup
+sendiri.
+
+**Cara memeriksanya lagi.** Kalau 403 kembali, buka Security, Analytics,
+Events di dasbor dan cari waktu jalannya workflow. Kolom Service menyebut fitur
+yang menolak.
+
 ## Uji gagal di CI tetapi lolos di komputer
 
 Periksa akhiran barisnya. `.gitattributes` memaksa LF di repositori,

@@ -760,6 +760,15 @@ memberi situs ini dua tuan.
    di dasbor, hanya terlihat lewat kueri DNS. Jangan hapus record CAA itu
    dengan anggapan izin Cloudflare ikut hilang: justru tanpanya semua penerbit
    boleh.
+   Bot Fight Mode sengaja DIMATIKAN sejak 9 Desember 2026. Ia menantang
+   runner GitHub Actions (Azure, AS8075) dengan Managed Challenge, jadi
+   pemeriksaan kesehatan malam membaca 403 di tiap halaman sementara situsnya
+   sehat. Pembaca RSS yang berjalan di server cloud kena hal yang sama. Di
+   paket Free ia tidak bisa diberi pengecualian: Skip, Allow, dan Page Rules
+   tidak menyentuhnya, sebab ia tidak berjalan di Ruleset Engine. Jangan
+   menyalakannya lagi tanpa memindahkan pemeriksaan kesehatan lebih dulu.
+   AI Labyrinth tetap menyala; ia hanya menyisipkan tautan bagi bot dan tidak
+   menolak siapa pun.
 2. VPS belum dibuat, jadi workflow "Deploy VPS" selalu dilewati dan backend,
    dashboard, serta konfigurasi nginx belum pernah berjalan di server
    sungguhan. Langkahnya ada di `docs/vps.md`. Sejak 28 September 2026 yang
